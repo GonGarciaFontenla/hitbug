@@ -1,0 +1,94 @@
+@startuml
+!theme reddress-darkblue
+class Bag {
+    -List<Contenido>
+    -List<Colaborador>
+    -User owner
+    +addContenido(Contenido)
+    +eliminarContenido(Contenido)
+    +listarContenido(): List<Contenido>
+    +getContenido()
+    +addColaborator(User)
+    +removeColaborator(User)
+    +listarEstadoAnterior(String commit)
+    +deshacerNHits(int N)
+}
+
+abstract class Contenido {
+    -String titulo
+    +renombrar(String)
+    +getContenido(): List<Contenido>
+}
+
+abstract class Multimedia{
+    -String descripcion
+    -String url
+}
+
+class Cancion{}
+
+class Imagen{}
+
+class Video{}
+
+class Texto{
+    -String contenido
+}
+
+class User {}
+
+class Hit{
+    -Bag bag
+    -list<Accion> acciones
+    -String commit
+}
+
+abstract class Accion{
+    +aplicarEn(Bag)
+    +deshacer(Bag)
+}
+
+class AgregarContenido{}
+
+class RemoverContenido{}
+
+class EditarContenido{}
+
+class HitRequest{
+    -Hit hit
+    -Estado estado
+}
+
+enum Estado {
+    PENDIENTE,
+    RECHAZADO,
+    APROBADO
+}
+
+
+Bag -->"*" Contenido
+
+Texto --up|> Contenido
+Multimedia --up|> Contenido
+
+Cancion --up|> Multimedia
+Imagen --up|> Multimedia
+Video --up|> Multimedia
+
+Hit --down> Accion
+AgregarContenido --up|> Accion
+RemoverContenido --up|> Accion
+EditarContenido --up|> Accion
+
+Hit --right> Bag
+
+Accion ..right> Contenido
+Bag ..|> Contenido
+
+Bag --right>"owner" User
+Bag --right>"contribuidores *" User
+
+HitRequest --> Estado
+HitRequest --right> Hit
+Bag --left> HitRequest
+@enduml
